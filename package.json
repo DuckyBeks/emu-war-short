@@ -6,13 +6,17 @@
     "render": "remotion render src/index.ts EmuWarShort out/emu-war-short.mp4 --gl=swangle"
   },
   "dependencies": {
+    "@react-three/fiber": "^8.17.10",
     "@remotion/cli": "^4.0.0",
+    "@remotion/three": "^4.0.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "remotion": "^4.0.0"
+    "remotion": "^4.0.0",
+    "three": "^0.169.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.1",
+    "@types/three": "^0.169.0",
     "typescript": "^5.5.0"
   }
 }
