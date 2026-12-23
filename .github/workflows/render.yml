@@ -1,0 +1,36 @@
+name: Render EmuWarShort
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Ensure Remotion bundled browser
+        run: npx remotion browser ensure
+
+      - name: Render video to MP4
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts EmuWarShort out/emu-war-short.mp4 --gl=swangle
+
+      - name: Upload MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EmuWarShort-video
+          path: out/emu-war-short.mp4
+          retention-days: 7
