@@ -1,438 +1,338 @@
 import React from "react";
 import {
   AbsoluteFill,
-  Sequence,
   interpolate,
   spring,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
 
-const COLORS = {
-  sand: "#F4E4C1",
-  sandDark: "#E6CFA0",
-  terracotta: "#C85A32",
-  olive: "#4A5D23",
-  yellow: "#F2C94C",
-  charcoal: "#1E1E1E",
-  red: "#D63031",
-  white: "#FFFFFF",
-};
-
-const TimelineBadge: React.FC<{ label: string }> = ({ label }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const enter = spring({ frame, fps, config: { damping: 14 } });
-
-  return (
-    <div
-      style={{
-        position: "absolute",
-        top: 150,
-        left: "50%",
-        transform: `translateX(-50%) scale(${enter})`,
-        backgroundColor: COLORS.charcoal,
-        color: COLORS.yellow,
-        padding: "16px 38px",
-        borderRadius: 999,
-        fontSize: 38,
-        fontWeight: 900,
-        letterSpacing: 3,
-        boxShadow: "0 10px 0 rgba(0,0,0,0.18)",
-        zIndex: 10,
-      }}
-    >
-      {label}
-    </div>
-  );
-};
-
-const Stamp: React.FC<{ text: string; color: string; delay?: number }> = ({
-  text,
-  color,
-  delay = 25,
+// Karakter Tentara Blocky ala Roblox
+const BlockySoldier: React.FC<{ position: [number, number, number]; frame: number }> = ({
+  position,
+  frame,
 }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const s = spring({
-    frame: Math.max(0, frame - delay),
-    fps,
-    config: { damping: 10, stiffness: 200 },
-  });
-  const scale = interpolate(s, [0, 1], [2.4, 1]);
-  const opacity = frame >= delay ? 1 : 0;
+  const walk = Math.sin(frame * 0.25) * 0.45;
+  const bounce = Math.abs(Math.sin(frame * 0.25)) * 0.08;
 
   return (
-    <div
-      style={{
-        opacity,
-        transform: `scale(${scale}) rotate(-10deg)`,
-        border: `12px solid ${color}`,
-        color,
-        padding: "18px 42px",
-        fontSize: 72,
-        fontWeight: 900,
-        letterSpacing: 4,
-        borderRadius: 20,
-        backgroundColor: "rgba(244,228,193,0.92)",
-        boxShadow: "0 12px 24px rgba(0,0,0,0.18)",
-        textAlign: "center",
-      }}
-    >
-      {text}
-    </div>
+    <group position={[position[0], position[1] + bounce, position[2]]} rotation={[0, 0.55, 0]}>
+      {/* Kaki kiri & kanan */}
+      <mesh position={[-0.28, 0.5, 0]} rotation={[walk, 0, 0]}>
+        <boxGeometry args={[0.42, 1.0, 0.42]} />
+        <meshStandardMaterial color="#3B4D2B" />
+      </mesh>
+      <mesh position={[0.28, 0.5, 0]} rotation={[-walk, 0, 0]}>
+        <boxGeometry args={[0.42, 1.0, 0.42]} />
+        <meshStandardMaterial color="#3B4D2B" />
+      </mesh>
+
+      {/* Badan (Torso) */}
+      <mesh position={[0, 1.5, 0]}>
+        <boxGeometry args={[1.0, 1.05, 0.55]} />
+        <meshStandardMaterial color="#556B2F" />
+      </mesh>
+      {/* Sabuk */}
+      <mesh position={[0, 1.05, 0]}>
+        <boxGeometry args={[1.03, 0.16, 0.58]} />
+        <meshStandardMaterial color="#2C221E" />
+      </mesh>
+
+      {/* Tangan kiri */}
+      <mesh position={[-0.75, 1.5, 0]} rotation={[-walk * 0.7, 0, 0]}>
+        <boxGeometry args={[0.38, 0.95, 0.38]} />
+        <meshStandardMaterial color="#556B2F" />
+      </mesh>
+      {/* Tangan kanan (pegang senapan blok) */}
+      <group position={[0.75, 1.6, 0]} rotation={[-1.2, 0, 0]}>
+        <mesh position={[0, -0.35, 0]}>
+          <boxGeometry args={[0.38, 0.95, 0.38]} />
+          <meshStandardMaterial color="#556B2F" />
+        </mesh>
+        {/* Senapan blok sederhana */}
+        <mesh position={[0, -0.85, 0.35]}>
+          <boxGeometry args={[0.16, 0.18, 1.25]} />
+          <meshStandardMaterial color="#222222" />
+        </mesh>
+        <mesh position={[0, -0.82, 0.1]}>
+          <boxGeometry args={[0.18, 0.24, 0.45]} />
+          <meshStandardMaterial color="#6D4C41" />
+        </mesh>
+      </group>
+
+      {/* Kepala kotak ala Roblox */}
+      <mesh position={[0, 2.42, 0]}>
+        <boxGeometry args={[0.76, 0.76, 0.76]} />
+        <meshStandardMaterial color="#F1C27D" />
+      </mesh>
+      {/* Mata & alis tegas (bingung/kaget) */}
+      <mesh position={[-0.16, 2.48, 0.39]}>
+        <boxGeometry args={[0.12, 0.16, 0.04]} />
+        <meshStandardMaterial color="#1E1E1E" />
+      </mesh>
+      <mesh position={[0.16, 2.48, 0.39]}>
+        <boxGeometry args={[0.12, 0.16, 0.04]} />
+        <meshStandardMaterial color="#1E1E1E" />
+      </mesh>
+      <mesh position={[0, 2.26, 0.39]}>
+        <boxGeometry args={[0.26, 0.09, 0.04]} />
+        <meshStandardMaterial color="#1E1E1E" />
+      </mesh>
+
+      {/* Helm tentara */}
+      <mesh position={[0, 2.86, 0]}>
+        <boxGeometry args={[0.92, 0.3, 0.92]} />
+        <meshStandardMaterial color="#4A5D23" />
+      </mesh>
+      <mesh position={[0, 2.74, 0]}>
+        <boxGeometry args={[1.08, 0.09, 1.08]} />
+        <meshStandardMaterial color="#3B4D2B" />
+      </mesh>
+    </group>
   );
 };
 
-// Scene 1: Hook (0 - 3s)
-const SceneHook: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const pop = spring({ frame, fps, config: { damping: 12 } });
+// Burung Emu Blocky 3D ala Roblox
+const BlockyEmu: React.FC<{
+  position: [number, number, number];
+  frame: number;
+  offset?: number;
+  rotY?: number;
+}> = ({ position, frame, offset = 0, rotY = -0.6 }) => {
+  const t = frame * 0.35 + offset;
+  const run = Math.sin(t) * 0.65;
+  const hop = Math.abs(Math.sin(t)) * 0.25;
+  const bob = Math.sin(t * 0.8) * 0.12;
 
   return (
-    <AbsoluteFill
-      style={{
-        justifyContent: "center",
-        alignItems: "center",
-        padding: "0 70px",
-        gap: 36,
-      }}
+    <group
+      position={[position[0], position[1] + hop, position[2]]}
+      rotation={[0, rotY, 0]}
     >
-      <TimelineBadge label="1932 • AUSTRALIA" />
+      {/* Kaki panjang */}
+      <mesh position={[-0.22, 0.6, 0]} rotation={[run, 0, 0]}>
+        <boxGeometry args={[0.16, 1.2, 0.16]} />
+        <meshStandardMaterial color="#C85A32" />
+      </mesh>
+      <mesh position={[0.22, 0.6, 0]} rotation={[-run, 0, 0]}>
+        <boxGeometry args={[0.16, 1.2, 0.16]} />
+        <meshStandardMaterial color="#C85A32" />
+      </mesh>
 
-      <div
-        style={{
-          transform: `scale(${pop})`,
-          textAlign: "center",
-          fontWeight: 900,
-          color: COLORS.charcoal,
-          lineHeight: 1.08,
-        }}
-      >
-        <div style={{ fontSize: 92 }}>AUSTRALIA</div>
-        <div
-          style={{
-            fontSize: 56,
-            color: COLORS.terracotta,
-            margin: "14px 0",
-          }}
-        >
-          VS
-        </div>
-        <div style={{ fontSize: 82 }}>FLIGHTLESS BIRDS</div>
-      </div>
+      {/* Badan berbulu kotak */}
+      <mesh position={[0, 1.45, 0]}>
+        <boxGeometry args={[0.95, 0.82, 1.25]} />
+        <meshStandardMaterial color="#5C4033" />
+      </mesh>
+      {/* Ekor kecil */}
+      <mesh position={[0, 1.55, -0.7]}>
+        <boxGeometry args={[0.55, 0.42, 0.35]} />
+        <meshStandardMaterial color="#4A3226" />
+      </mesh>
 
-      <div style={{ marginTop: 24 }}>
-        <Stamp text="BIRDS WON" color={COLORS.red} delay={30} />
-      </div>
-    </AbsoluteFill>
+      {/* Leher & kepala */}
+      <group position={[0, 1.85, 0.48]} rotation={[bob, 0, 0]}>
+        <mesh position={[0, 0.58, 0]}>
+          <boxGeometry args={[0.3, 1.15, 0.3]} />
+          <meshStandardMaterial color="#5C4033" />
+        </mesh>
+        {/* Kepala */}
+        <mesh position={[0, 1.25, 0.08]}>
+          <boxGeometry args={[0.48, 0.46, 0.54]} />
+          <meshStandardMaterial color="#5C4033" />
+        </mesh>
+        {/* Paruh */}
+        <mesh position={[0, 1.18, 0.5]}>
+          <boxGeometry args={[0.26, 0.14, 0.36]} />
+          <meshStandardMaterial color="#F2C94C" />
+        </mesh>
+        {/* Mata besar */}
+        <mesh position={[-0.25, 1.32, 0.18]}>
+          <boxGeometry args={[0.04, 0.14, 0.14]} />
+          <meshStandardMaterial color="#FFFFFF" />
+        </mesh>
+        <mesh position={[0.25, 1.32, 0.18]}>
+          <boxGeometry args={[0.04, 0.14, 0.14]} />
+          <meshStandardMaterial color="#FFFFFF" />
+        </mesh>
+        <mesh position={[-0.27, 1.32, 0.21]}>
+          <boxGeometry args={[0.03, 0.07, 0.07]} />
+          <meshStandardMaterial color="#1E1E1E" />
+        </mesh>
+        <mesh position={[0.27, 1.32, 0.21]}>
+          <boxGeometry args={[0.03, 0.07, 0.07]} />
+          <meshStandardMaterial color="#1E1E1E" />
+        </mesh>
+      </group>
+    </group>
   );
 };
 
-// Scene 2: Setup & Map (3 - 7s)
-const SceneSetup: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const cardPop = spring({ frame, fps, config: { damping: 14 } });
-  const pinDrop = spring({
-    frame: Math.max(0, frame - 18),
-    fps,
-    config: { damping: 10 },
-  });
-  const count = Math.round(
-    interpolate(frame, [10, 75], [0, 20000], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    })
-  );
+// Awan & pohon gurun kotak sederhana
+const BlockyTree: React.FC<{ position: [number, number, number] }> = ({ position }) => (
+  <group position={position}>
+    <mesh position={[0, 0.8, 0]}>
+      <boxGeometry args={[0.4, 1.6, 0.4]} />
+      <meshStandardMaterial color="#6D4C41" />
+    </mesh>
+    <mesh position={[0, 1.9, 0]}>
+      <boxGeometry args={[1.6, 0.9, 1.6]} />
+      <meshStandardMaterial color="#6B8E23" />
+    </mesh>
+    <mesh position={[0, 2.55, 0]}>
+      <boxGeometry args={[1.0, 0.65, 1.0]} />
+      <meshStandardMaterial color="#82A82E" />
+    </mesh>
+  </group>
+);
+
+const Scene3DContent: React.FC<{ frame: number }> = ({ frame }) => {
+  // Kamera muter pelan biar kerasa 3D banget
+  const angle = interpolate(frame, [0, 180], [-0.45, 0.45]);
+  const camX = Math.sin(angle) * 7.8;
+  const camZ = Math.cos(angle) * 7.8;
+
+  // Emu berlari mendekat dan memutari tentara
+  const emuRunZ = interpolate(frame, [0, 180], [-2.5, 2.0]);
 
   return (
-    <AbsoluteFill
-      style={{
-        justifyContent: "center",
-        alignItems: "center",
-        padding: "0 70px",
-        gap: 40,
-      }}
-    >
-      <TimelineBadge label="NOV 1932 • CAMPION" />
+    <group rotation={[0, -angle * 0.65, 0]} position={[0, -1.2, 0]}>
+      {/* Cahaya */}
+      <ambientLight intensity={0.75} />
+      <directionalLight position={[6, 12, 8]} intensity={1.1} />
+      <directionalLight position={[-6, 4, -6]} intensity={0.35} color="#FFD28E" />
 
-      <div
-        style={{
-          position: "relative",
-          width: 760,
-          height: 580,
-          transform: `scale(${cardPop})`,
-          backgroundColor: COLORS.sandDark,
-          borderRadius: 36,
-          border: `8px solid ${COLORS.charcoal}`,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          boxShadow: "0 18px 0 rgba(30,30,30,0.16)",
-        }}
-      >
-        {/* Peta Australia sederhana */}
-        <svg viewBox="0 0 400 320" width={620} height={480}>
-          <path
-            d="M 48 165 L 68 102 L 122 86 L 155 58 L 210 62 L 245 38 L 278 65 L 330 82 L 360 135 L 352 195 L 315 245 L 255 258 L 210 225 L 150 228 L 88 250 L 55 215 Z"
-            fill={COLORS.olive}
-            stroke={COLORS.charcoal}
-            strokeWidth={8}
-            strokeLinejoin="round"
-          />
-        </svg>
+      {/* Pulau / tanah gurun Australia */}
+      <mesh position={[0, -0.4, 0]}>
+        <boxGeometry args={[11, 0.8, 9]} />
+        <meshStandardMaterial color="#E6B87A" />
+      </mesh>
+      <mesh position={[0, -1.1, 0]}>
+        <boxGeometry args={[11, 0.7, 9]} />
+        <meshStandardMaterial color="#B86B35" />
+      </mesh>
 
-        {/* Pin lokasi Western Australia */}
-        <div
-          style={{
-            position: "absolute",
-            left: 195,
-            top: 295,
-            transform: `translate(-50%, -100%) scale(${pinDrop})`,
-            textAlign: "center",
-          }}
-        >
-          <div
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: "50%",
-              backgroundColor: COLORS.red,
-              border: `6px solid ${COLORS.white}`,
-              boxShadow: "0 6px 14px rgba(0,0,0,0.3)",
-              margin: "0 auto",
-            }}
-          />
-          <div
-            style={{
-              marginTop: 8,
-              backgroundColor: COLORS.charcoal,
-              color: COLORS.white,
-              padding: "6px 14px",
-              borderRadius: 10,
-              fontSize: 24,
-              fontWeight: 800,
-            }}
-          >
-            WESTERN AUSTRALIA
-          </div>
-        </div>
-      </div>
+      {/* Pagar kayu patah */}
+      <mesh position={[-3.2, 0.45, -1.6]}>
+        <boxGeometry args={[0.25, 0.9, 0.25]} />
+        <meshStandardMaterial color="#5D4037" />
+      </mesh>
+      <mesh position={[3.2, 0.45, -1.6]}>
+        <boxGeometry args={[0.25, 0.9, 0.25]} />
+        <meshStandardMaterial color="#5D4037" />
+      </mesh>
 
-      <div
-        style={{
-          backgroundColor: COLORS.white,
-          border: `8px solid ${COLORS.charcoal}`,
-          borderRadius: 28,
-          padding: "30px 56px",
-          textAlign: "center",
-          boxShadow: "0 14px 0 rgba(30,30,30,0.16)",
-        }}
-      >
-        <div
-          style={{
-            fontSize: 104,
-            fontWeight: 900,
-            color: COLORS.terracotta,
-            lineHeight: 1,
-          }}
-        >
-          {count.toLocaleString()}
-        </div>
-        <div
-          style={{
-            fontSize: 40,
-            fontWeight: 900,
-            color: COLORS.charcoal,
-            marginTop: 10,
-          }}
-        >
-          EMUS INVADED FARMS
-        </div>
-      </div>
-    </AbsoluteFill>
-  );
-};
+      {/* Pohon kotak dekorasi */}
+      <BlockyTree position={[-3.8, 0, -2.5]} />
+      <BlockyTree position={[3.9, 0, -2.2]} />
 
-// Scene 3: Scoreboard (7 - 11s)
-const SceneScoreboard: React.FC = () => {
-  const frame = useCurrentFrame();
-  const bullets = Math.round(
-    interpolate(frame, [5, 65], [0, 9860], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    })
-  );
-  const emus = Math.round(
-    interpolate(frame, [5, 65], [0, 986], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    })
-  );
-  const punchOpacity = interpolate(frame, [70, 82], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+      {/* Tentara Roblox */}
+      <BlockySoldier position={[-1.4, 0, 1.0]} frame={frame} />
 
-  return (
-    <AbsoluteFill
-      style={{
-        justifyContent: "center",
-        alignItems: "center",
-        padding: "0 70px",
-        gap: 36,
-      }}
-    >
-      <TimelineBadge label="DEC 10, 1932 • RESULTS" />
+      {/* 2 Emu Roblox lari-lari */}
+      <BlockyEmu position={[1.5, 0, emuRunZ]} frame={frame} offset={0} rotY={-0.3} />
+      <BlockyEmu position={[2.6, 0, emuRunZ - 2.0]} frame={frame} offset={2.2} rotY={-0.6} />
 
-      <div
-        style={{
-          width: "100%",
-          backgroundColor: COLORS.charcoal,
-          color: COLORS.white,
-          borderRadius: 36,
-          padding: "56px 48px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 36,
-          boxShadow: "0 18px 0 rgba(0,0,0,0.2)",
-        }}
-      >
-        <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 36, color: COLORS.yellow, fontWeight: 800 }}>
-            BULLETS FIRED
-          </div>
-          <div style={{ fontSize: 120, fontWeight: 900, lineHeight: 1.05 }}>
-            {bullets.toLocaleString()}
-          </div>
-        </div>
-
-        <div
-          style={{
-            height: 6,
-            backgroundColor: "rgba(255,255,255,0.18)",
-            borderRadius: 99,
-          }}
-        />
-
-        <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 36, color: COLORS.terracotta, fontWeight: 800 }}>
-            EMUS CONFIRMED
-          </div>
-          <div style={{ fontSize: 120, fontWeight: 900, lineHeight: 1.05 }}>
-            {emus.toLocaleString()}
-          </div>
-        </div>
-      </div>
-
-      <div
-        style={{
-          opacity: punchOpacity,
-          backgroundColor: COLORS.yellow,
-          color: COLORS.charcoal,
-          border: `8px solid ${COLORS.charcoal}`,
-          borderRadius: 24,
-          padding: "22px 44px",
-          fontSize: 48,
-          fontWeight: 900,
-          textAlign: "center",
-        }}
-      >
-        ≈ 10 BULLETS PER BIRD
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-// Scene 4: Plot Twist (11 - 15s)
-const SceneTwist: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const pop = spring({ frame, fps, config: { damping: 12 } });
-  const bounties = Math.round(
-    interpolate(frame, [10, 65], [0, 57000], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    })
-  );
-
-  return (
-    <AbsoluteFill
-      style={{
-        justifyContent: "center",
-        alignItems: "center",
-        padding: "0 70px",
-        gap: 36,
-      }}
-    >
-      <TimelineBadge label="1934 • PLOT TWIST" />
-
-      <div
-        style={{
-          transform: `scale(${pop})`,
-          textAlign: "center",
-          fontSize: 54,
-          fontWeight: 900,
-          color: COLORS.charcoal,
-          lineHeight: 1.2,
-        }}
-      >
-        THEY STOPPED SENDING
-        <br />
-        THE ARMY & PAID FARMERS
-      </div>
-
-      <div
-        style={{
-          backgroundColor: COLORS.olive,
-          color: COLORS.white,
-          border: `8px solid ${COLORS.charcoal}`,
-          borderRadius: 32,
-          padding: "38px 60px",
-          textAlign: "center",
-        }}
-      >
-        <div style={{ fontSize: 112, fontWeight: 900, lineHeight: 1 }}>
-          {bounties.toLocaleString()}
-        </div>
-        <div style={{ fontSize: 38, fontWeight: 800, marginTop: 12 }}>
-          BOUNTIES IN 6 MONTHS
-        </div>
-      </div>
-
-      <Stamp text="FOLLOW FOR MORE" color={COLORS.olive} delay={55} />
-    </AbsoluteFill>
+      {/* Indikator debug posisi kamera */}
+      <group position={[camX * 0, 0, camZ * 0]} />
+    </group>
   );
 };
 
 export const EmuWarShort: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+
+  const titlePop = spring({ frame, fps, config: { damping: 12 } });
+  const stampDelay = 95;
+  const stampSpring = spring({
+    frame: Math.max(0, frame - stampDelay),
+    fps,
+    config: { damping: 9, stiffness: 220 },
+  });
+  const stampScale = interpolate(stampSpring, [0, 1], [2.5, 1]);
+
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: COLORS.sand,
+        background: "linear-gradient(180deg, #5EC8F2 0%, #B8E7FA 55%, #F4E4C1 100%)",
         fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-        backgroundImage:
-          "radial-gradient(rgba(30,30,30,0.08) 2px, transparent 2px)",
-        backgroundSize: "40px 40px",
       }}
     >
-      <Sequence from={0} durationInFrames={90}>
-        <SceneHook />
-      </Sequence>
+      {/* Kanvas 3D Three.js */}
+      <ThreeCanvas
+        width={width}
+        height={height}
+        camera={{ position: [0, 3.2, 8.6], fov: 48 }}
+      >
+        <Scene3DContent frame={frame} />
+      </ThreeCanvas>
 
-      <Sequence from={90} durationInFrames={120}>
-        <SceneSetup />
-      </Sequence>
+      {/* Header 2D overlay */}
+      <div
+        style={{
+          position: "absolute",
+          top: 130,
+          left: "50%",
+          transform: `translateX(-50%) scale(${titlePop})`,
+          textAlign: "center",
+          width: "90%",
+        }}
+      >
+        <div
+          style={{
+            display: "inline-block",
+            backgroundColor: "#1E1E1E",
+            color: "#F2C94C",
+            padding: "14px 36px",
+            borderRadius: 999,
+            fontSize: 36,
+            fontWeight: 900,
+            letterSpacing: 3,
+            marginBottom: 18,
+          }}
+        >
+          1932 • AUSTRALIA
+        </div>
+        <div
+          style={{
+            fontSize: 82,
+            fontWeight: 900,
+            color: "#1E1E1E",
+            lineHeight: 1.04,
+            textShadow: "0 6px 0 #FFFFFF",
+          }}
+        >
+          THE GREAT
+          <br />
+          EMU WAR
+        </div>
+      </div>
 
-      <Sequence from={210} durationInFrames={120}>
-        <SceneScoreboard />
-      </Sequence>
-
-      <Sequence from={330} durationInFrames={120}>
-        <SceneTwist />
-      </Sequence>
+      {/* Stempel 2D jatuh di detik ke-3 */}
+      {frame >= stampDelay && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: 300,
+            left: "50%",
+            transform: `translateX(-50%) scale(${stampScale}) rotate(-8deg)`,
+            border: "12px solid #D63031",
+            color: "#D63031",
+            backgroundColor: "rgba(255,255,255,0.92)",
+            padding: "18px 46px",
+            borderRadius: 22,
+            fontSize: 74,
+            fontWeight: 900,
+            letterSpacing: 4,
+            boxShadow: "0 14px 28px rgba(0,0,0,0.22)",
+            whiteSpace: "nowrap",
+          }}
+        >
+          BIRDS WON
+        </div>
+      )}
     </AbsoluteFill>
   );
 };
